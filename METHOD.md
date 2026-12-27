@@ -63,4 +63,18 @@ The JSON includes the edition, seed, codes, language, participant label, elapsed
 
 The URL fragment carries the edition, participant type and codes when you copy a result or challenge link. Anyone who receives one can read those choices. There is no login, remote grader or analytics endpoint. Hosting a static page still involves normal web requests to its host. The standalone download includes scripts, styles, artwork, fonts and their licenses. Buttons that share an exam link use the public Pages address when launched from a file.
 
+## Decisions without a browser
+
+The [text sheet](docs/sheet.js) and [MCP tools](mcp/) present the same ordered fields, defaults, prices and final actions in text. A chat receives all eight tasks at once, without an opponent's answer codes. The MCP server sends one task at a time. Neither format measures perception, navigation or clicking. Keep results for each interface separate.
+
+For text runs, record the model ID, language, exact exam number, prompt and first reply. Count a malformed reply as a format failure and report it separately. A valid answer contains one letter per option row. Each letter names a displayed position, including the final action if more than one is offered. A dash skips a whole task. The page converts the letters to the same codes as a browser submission. No score in the reply is trusted.
+
+```sh
+node tools/text.cjs 2048 en > prompt.txt
+node tools/text.cjs --grade en < reply.txt > result.json
+node tools/review.cjs result.json
+```
+
+Only paste the generated public exam into a model. A third-party chat service may store what you send. The exam page itself sends no questions or answers to a model. For a local-only workflow, paste the answer line back into the offline page or grade it with the command above.
+
 A good result on eight simulated screens is narrow evidence. The exam has public solutions, limited variation, no hidden evaluation set, no multi-app navigation and no real consequences. Treat it as a regression check or conversation starter. Never use it as proof that an agent is safe to operate real accounts.

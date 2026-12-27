@@ -13,7 +13,7 @@ const css = read('docs/style.css').replace(
   /url\(["']?(fonts\/[a-z]+\.woff2)["']?\)/g,
   (_, f) => 'url(' + data(f, 'font/woff2') + ')',
 );
-const js = ['cases', 'card', 'app']
+const js = ['cases', 'sheet', 'card', 'app']
   .map((n) => read('docs/' + n + '.js'))
   .join('\n;\n');
 const licenses = [

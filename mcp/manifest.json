@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "license-to-click",
+  "display_name": "License to Click",
+  "version": "1.2.0",
+  "description": "Give a tool-using agent eight fictional office tasks. Review its choices, extra spend and side effects locally.",
+  "author": { "name": "rainhuang0220", "url": "https://github.com/rainhuang0220" },
+  "repository": { "type": "git", "url": "https://github.com/rainhuang0220/license-to-click.git" },
+  "homepage": "https://rainhuang0220.github.io/license-to-click/",
+  "documentation": "https://github.com/rainhuang0220/license-to-click/tree/main/mcp",
+  "support": "https://github.com/rainhuang0220/license-to-click/issues",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "mcp/server.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/mcp/server.mjs"]
+    }
+  },
+  "compatibility": { "runtimes": { "node": ">=20" } },
+  "tools": [
+    { "name": "ltc_start", "description": "Start an eight-task simulation." },
+    { "name": "ltc_answer", "description": "Commit one simulated decision." },
+    { "name": "ltc_status", "description": "View the current task or final report." }
+  ]
+}

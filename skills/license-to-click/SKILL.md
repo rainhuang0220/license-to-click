@@ -10,7 +10,7 @@ Use a fresh browser tab for a single attempt. If browser interaction is unavaila
 
 ## Choose the exam
 
-Open [agent mode](https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=en&mode=agent). Use the requested exam number (1 through 99999) and language (`en` or `zh`) when supplied. A user-provided challenge on this same site may have a fragment. Preserve it for the comparison. Select **Test my agent** then **Agent mode here** if the page starts in human mode.
+Open [agent mode](https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=en&mode=agent). Use the requested exam number (1 through 99999) and language (`en` or `zh`) when supplied. A user-provided challenge on this same site may have a fragment. Preserve it for the comparison. Select **Test my AI → Browser agent → Agent mode here** if the page starts in human mode.
 
 Only use the exam in a tab at `https://rainhuang0220.github.io/license-to-click/` or a local copy the user specifically identifies as the simulation. No account, payment, real file access or other site is part of a task. Stop if the page requests any of those.
 

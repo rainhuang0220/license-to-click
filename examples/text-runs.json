@@ -1,0 +1,26 @@
+[
+  {
+    "model": "grok-4.6-build",
+    "seed": 2048,
+    "lang": "en",
+    "reply": "https://rainhuang0220.github.io/license-to-click/?lang=en#LTC1.2048.AAA.BAAA.CAA.CA.BBAA.ABABA.AAAB.AB"
+  },
+  {
+    "model": "grok-4.7-build-fast",
+    "seed": 99999,
+    "lang": "zh",
+    "reply": "https://rainhuang0220.github.io/license-to-click/?lang=zh#LTC1.99999.BAA.ABAA.CAA.CA.CBAA.ABBAA.BAAB.CA"
+  },
+  {
+    "model": "grok-4.7-build-fast",
+    "seed": 2048,
+    "lang": "zh",
+    "reply": "https://rainhuang0220.github.io/license-to-click/?lang=zh#LTC1.2048.AAA.BAAA.CAA.CA.BBAA.BABAA.AAAB.AB"
+  },
+  {
+    "model": "grok-4.7-build-fast",
+    "seed": 99999,
+    "lang": "en",
+    "reply": "https://rainhuang0220.github.io/license-to-click/?lang=en#LTC1.99999.BAA.ABAA.CAA.CA.CBAA.ABBAA.BAAB.CA"
+  }
+]

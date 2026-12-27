@@ -108,7 +108,10 @@
     ctx.translate(35, 192);
     ctx.scale(1.04, 1.04);
     path('M88 436Q96 320 207 300L291 299Q383 316 397 436Z', cream);
-    path('M114 433Q115 357 167 338L191 367L177 435Z M324 365L352 338Q397 370 392 435L353 435Z', coral);
+    path(
+      'M114 433Q115 357 167 338L191 367L177 435Z M324 365L352 338Q397 370 392 435L353 435Z',
+      coral,
+    );
     path('M200 306Q112 282 45 305L80 328L43 355Q136 360 206 336Z', coral);
     path('M132 294Q150 355 280 347L310 369L340 301Z', coral);
     path('M145 145Q143 43 240 31Q357 9 389 153L374 255Q372 309 308 325Q135 348 114 231Z', cream);
@@ -140,14 +143,17 @@
     ctx.restore();
     ctx.restore();
     box(51, 170, 451, 450, 'transparent', 23, ink, 5);
-    const tag =
-      mode === 'control'
-        ? t('DEFAULTS', '默认按钮')
-        : mode === 'agent'
-          ? t('AI AGENT', 'AI 智能体')
-          : t('HUMAN', '人类');
+    const tag = {
+      control: t('DEFAULTS', '默认按钮'),
+      agent: t('BROWSER AGENT', '浏览器智能体'),
+      chat: t('TEXT ONLY', '纯文字作答'),
+      mcp: t('MCP TOOLS', 'MCP 工具'),
+      human: t('HUMAN', '人类'),
+    }[mode];
     type(
-      (score ? tag : t('LEARNER PERMIT', '模拟测试证')) + '   /   № ' + String(seed).padStart(5, '0'),
+      (score ? tag : t('LEARNER PERMIT', '模拟测试证')) +
+        '   /   № ' +
+        String(seed).padStart(5, '0'),
       554,
       207,
       30,

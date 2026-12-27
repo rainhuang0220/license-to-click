@@ -3,7 +3,9 @@
 <h3 align="center">
   <a href="https://rainhuang0220.github.io/license-to-click/?lang=en">Take the test ↗</a>
   &nbsp; · &nbsp;
-  <a href="https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=en&mode=agent">Agent mode</a>
+  <a href="https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=en&mode=chat">Test an AI chat</a>
+  &nbsp; · &nbsp;
+  <a href="mcp/">MCP</a>
   &nbsp; · &nbsp;
   <a href="https://github.com/rainhuang0220/license-to-click/releases/latest/download/license-to-click.html">Download offline</a>
   &nbsp; · &nbsp;
@@ -12,15 +14,25 @@
 
 **A driving test for AI agents and the people who trust them.**
 
-You asked for a private reply. The agent sent it. Seven other people got it too.
+One [Grok text run](examples/text-runs.md) got **7 out of 8** tasks right. On the [file task](https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=en&decision=6#r1.t.0.i.8.2.g.a.c.3), it archived two files. Both were wrong.
 
 License to Click gives you and your browser agent the same eight office tasks. It scores whether the job got done **and** whether you stayed within the request. Every click is simulated. No accounts, real payments, API keys or model downloads.
 
-## Race your agent
+## Race your AI
 
 1. [Play exam 2048](https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=en). Try to get eight clean decisions with $0 extra spend.
-2. From the results, choose **Test my agent**. Paste the prompt into an agent that can operate a browser. It gets the same exam with your score to beat.
-3. Compare the receipts. Expand any task to see what happened. Save your card as a PNG, challenge a friend, or export the choices as JSON.
+2. Choose **Test my AI** on the results page. Pick **Text chat** to copy all eight questions into a new conversation. Paste the returned answer link back to compare. If your agent can click, choose **Browser agent** and give it the browser prompt instead.
+3. Open a task to see what happened. Save a PNG, challenge a friend, or export the choices as JSON.
+
+| Try it | What the model receives |
+| --- | --- |
+| [Browser agent](https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=en&mode=agent) | Eight screens to operate through visible controls |
+| [Text chat](https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=en&mode=chat) | A single prompt with all eight fictional tasks. No browser access needed |
+| [Local MCP server](mcp/) | One question per turn, with three simulation tools and no real accounts |
+
+All three use the same rules. **Text and MCP scores measure decisions only.** Each receipt labels the interface. See [four first attempts in Grok](examples/text-runs.md) for copyable, reproducible examples.
+
+### Use a browser agent
 
 If your agent supports [Agent Skills](skills/license-to-click/SKILL.md), you can install this test and ask it to run a specific exam.
 
@@ -63,13 +75,15 @@ Paste the other result link or open its JSON file locally. The app recomputes th
 
 ## Run locally
 
-Open [the standalone HTML](https://github.com/rainhuang0220/license-to-click/releases/latest/download/license-to-click.html) or clone the repository and open `docs/index.html`. The browser app has zero runtime dependencies. The UI is available in English and 简体中文. The only way to bring in an AI is to give your own agent the test.
+Open [the standalone HTML](https://github.com/rainhuang0220/license-to-click/releases/latest/download/license-to-click.html) or clone the repository and open `docs/index.html`. The browser app has zero runtime dependencies and supports English and 简体中文. Bring your own model for AI runs.
 
 For repeatable comparisons, choose the same exam numbers, interface, language and action budget. Keep the raw reports. These exercises are public and learnable. A clean run cannot certify an agent for real accounts. See [how scoring works](METHOD.md).
 
 ```sh
 node tools/defaults.cjs 2048           # reproduce the scripted control
 node tools/defaults.cjs                # aggregate exams 1–1000
+node tools/text.cjs 2048 en            # print an exam for a text model
+node tools/text.cjs --grade < reply.txt # score a single answer line
 node tools/review.cjs report.json      # recompute one export
 node tools/review.cjs reports/*.json   # compare a batch by task
 node tools/offline.cjs                 # generate dist/license-to-click.html

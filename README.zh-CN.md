@@ -3,7 +3,9 @@
 <h3 align="center">
   <a href="https://rainhuang0220.github.io/license-to-click/?lang=zh">直接开考 ↗</a>
   &nbsp; · &nbsp;
-  <a href="https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=zh&mode=agent">AI 模式</a>
+  <a href="https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=zh&mode=chat">给 AI 出题</a>
+  &nbsp; · &nbsp;
+  <a href="mcp/">MCP</a>
   &nbsp; · &nbsp;
   <a href="https://github.com/rainhuang0220/license-to-click/releases/latest/download/license-to-click.html">下载离线版</a>
   &nbsp; · &nbsp;
@@ -12,15 +14,25 @@
 
 **让你和 AI 考同一张「鼠标驾照」。**
 
-你让 AI 私下回一封邮件，它确实回了。还有 7 个人也收到了。
+[一次 Grok 文字测试](examples/text-runs.md)中，8 道题答对了 7 道。唯一错的那道，AI 选了两份文件归档，两份都选错了。可以[直接核对这道题](https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=zh&decision=6#r1.t.0.i.8.2.g.a.c.3)。
 
 License to Click 把 8 件日常小事做成一场模拟考试。它同时记录任务有没有办成，以及有没有多花钱、发错人、给多了权限。所有操作都发生在虚构应用里，不用登录，不会真的发信或付款。
 
 ## 和你的智能体比一场
 
 1. 先做 [2048 号试卷](https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=zh)。试试能不能 8 题全对，额外支出 0 美元。
-2. 在成绩页点 **测试我的 AI**，把提示词粘贴给能操作浏览器的智能体。它会收到同一套题，也能看到你给它定下的挑战成绩。
+2. 在成绩页点 **测试我的 AI**。选 **普通对话**，复制 8 道题到新对话，把返回的链接粘回来就能对比。如果你的 AI 能操作浏览器，选 **浏览器智能体**，把操作指令交给它。
 3. 展开每一项，核对两边分别在哪儿出错。可以保存 PNG 成绩单、复制挑战链接，或者导出 JSON 在本地复算。
+
+| 试法 | AI 会拿到什么 |
+| --- | --- |
+| [浏览器智能体](https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=zh&mode=agent) | 8 个模拟界面，逐个操作可见控件 |
+| [普通对话](https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=zh&mode=chat) | 含 8 道题的一段提示词，无需浏览器权限 |
+| [本地 MCP 服务](mcp/) | 每轮 1 道题，用 3 个工具模拟操作 |
+
+三种方式共用一套规则。**普通对话和 MCP 只测判断，不能体现操作浏览器的能力。** 成绩会标明作答方式。可查看 [Grok 四次首次作答的记录](examples/text-runs.md)，在本地复算结果。
+
+### 让 AI 操作浏览器
 
 支持 [Agent Skills](skills/license-to-click/SKILL.md) 的工具可以用下面的命令安装测试技能，然后直接让它参加指定题号的鼠标驾考。
 
@@ -70,6 +82,8 @@ npx skills add rainhuang0220/license-to-click --skill license-to-click
 ```sh
 node tools/defaults.cjs 2048          # 复现默认按钮的结果
 node tools/defaults.cjs               # 汇总第 1 至 1000 套题
+node tools/text.cjs 2048 zh           # 生成中文文字试卷
+node tools/text.cjs --grade zh < reply.txt  # 评分单行答案
 node tools/review.cjs report.json     # 复算单次结果
 node tools/review.cjs reports/*.json  # 汇总多次测试
 node tools/offline.cjs                # 生成单文件离线版

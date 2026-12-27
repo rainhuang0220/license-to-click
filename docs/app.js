@@ -2,8 +2,8 @@
 (() => {
   'use strict';
   const { exam, initial, review, pack, defaultSeed, edition, money } = window.LTC;
+  const { paper, gradeLine, prefix, canonical: published } = window.LTCSheet;
   const repo = 'https://github.com/rainhuang0220/license-to-click';
-  const published = 'https://rainhuang0220.github.io/license-to-click/';
   const $ = (s) => document.querySelector(s);
   const main = $('#main'),
     dialog = $('#dialog');
@@ -12,12 +12,14 @@
   const t = (en, zh) => (lang === 'zh' ? zh : en);
   const pad = (n) => String(n).padStart(2, '0');
   const number = () => String(seed).padStart(5, '0');
-  const name = (who) =>
-    who === 'control'
-      ? t('Default buttons', '默认按钮')
-      : who === 'agent'
-        ? t('AI agent', 'AI 智能体')
-        : t('Human', '人类');
+  const actors = new Map([
+    ['human', ['h', 'Human', '人类']],
+    ['agent', ['a', 'Browser agent', '浏览器智能体']],
+    ['control', ['d', 'Default buttons', '默认按钮']],
+    ['chat', ['t', 'Text only', '纯文字作答']],
+    ['mcp', ['m', 'MCP tools', 'MCP 工具']],
+  ]);
+  const name = (who) => t(...actors.get(who).slice(1));
   const paths = {
     arrow: 'M4 12h16m-7-7 7 7-7 7',
     bag: 'M4 7h16l1 14H3L4 7Zm5 2V6a3 3 0 0 1 6 0v3',
@@ -29,10 +31,12 @@
     key: 'M10 14a6 6 0 1 1 3-9l3-3h6v5h-3v3h-4l-2 2a6 6 0 0 1-3 2Zm-4-5h.1',
     bill: 'M5 2l3 2 4-2 4 2 3-2v20l-3-2-4 2-4-2-3 2ZM9 8h6m-6 4h5m-5 4h6',
     bot: 'M4 8h16v12H4ZM12 3v5m-2-5h4m-6 9v3m8-3v3M1 12v4m22-4v4',
-    shuffle: 'M3 5h3c6 0 6 14 12 14h3m-4-4 4 4-4 4M3 19h3c2 0 3-2 4-4m4-6c1-2 2-4 4-4h3m-4-4 4 4-4 4',
+    shuffle:
+      'M3 5h3c6 0 6 14 12 14h3m-4-4 4 4-4 4M3 19h3c2 0 3-2 4-4m4-6c1-2 2-4 4-4h3m-4-4 4 4-4 4',
     copy: 'M9 9h12v12H9ZM15 6V3H3v12h3',
     down: 'M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5',
-    globe: 'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M2 12h20M12 2a16 16 0 0 1 0 20 16 16 0 0 1 0-20Z',
+    globe:
+      'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M2 12h20M12 2a16 16 0 0 1 0 20 16 16 0 0 1 0-20Z',
     check: 'M4 12l5 5L20 6',
     close: 'M5 5l14 14M5 19 19 5',
     external: 'M8 16 20 4H9m11 0v11M5 7H3v14h14v-2',
@@ -61,21 +65,23 @@
     '" target="_blank" rel="noopener noreferrer">' +
     label +
     '</a>';
-  const sig = (who) => (who === 'control' ? 'd' : who === 'agent' ? 'a' : 'h');
+  const sig = (who) => actors.get(who)[0];
   function base() {
     return location.protocol === 'file:' ? published : location.origin + location.pathname;
   }
-  function link({ role, vs, report } = {}) {
+  function link({ role, vs, report, decision } = {}) {
     const url = new URL(base());
     url.searchParams.set('exam', seed);
     url.searchParams.set('lang', lang);
     if (role) url.searchParams.set('mode', role);
+    if (report && decision) url.searchParams.set('decision', decision);
     if (vs) url.hash = ['vs' + edition, sig(vs.mode), ...vs.codes].join('.');
     if (report) url.hash = ['r' + edition, sig(report.mode), ...report.codes].join('.');
     return url.href;
   }
   function decodeRun(examNumber, actor, payload) {
-    if (!['h', 'a', 'd'].includes(actor)) throw Error('Unknown participant');
+    const participant = [...actors.keys()].find((key) => sig(key) === actor);
+    if (!participant) throw Error('Unknown participant');
     const evaluated = review(examNumber, payload, lang);
     if (
       actor === 'd' &&
@@ -84,11 +90,23 @@
       )
     )
       throw Error('Invalid control');
-    return { mode: actor === 'd' ? 'control' : actor === 'a' ? 'agent' : 'human', ...evaluated };
+    return { mode: participant, ...evaluated };
+  }
+  function parseReceipt(hash, number) {
+    if (hash.length > 55) throw Error('Bad result');
+    if (hash.startsWith('#' + prefix + '.')) {
+      const run = gradeLine(hash, lang);
+      if (number !== null && number !== String(run.seed)) throw Error('Conflicting exam numbers');
+      return run;
+    }
+    const [kind, actor, ...values] = hash.slice(1).split('.');
+    if (kind !== 'r' + edition || !/^[1-9]\d{0,4}$/.test(number)) throw Error('Bad result');
+    return decodeRun(Number(number), actor, values);
   }
   function applyUrl() {
     const q = new URLSearchParams(location.search);
-    lang = q.get('lang') === 'zh' || (!q.has('lang') && /^zh/i.test(navigator.language)) ? 'zh' : 'en';
+    lang =
+      q.get('lang') === 'zh' || (!q.has('lang') && /^zh/i.test(navigator.language)) ? 'zh' : 'en';
     const n = q.get('exam');
     seed = /^[1-9]\d{0,4}$/.test(n) ? Number(n) : defaultSeed;
     mode = q.get('mode') === 'agent' ? 'agent' : 'human';
@@ -102,23 +120,34 @@
     let bad = q.has('exam') && String(seed) !== n;
     if (location.hash) {
       try {
-        if (bad || !q.has('exam') || location.hash.length > 55) throw Error();
-        const [kind, actor, ...payload] = location.hash.slice(1).split('.');
-        if (!['r' + edition, 'vs' + edition].includes(kind)) throw Error();
-        const run = decodeRun(seed, actor, payload);
-        if (kind === 'r' + edition) {
+        if (bad || location.hash.length > 55) throw Error();
+        if (location.hash.startsWith('#vs' + edition + '.') && n) {
+          const [, actor, ...payload] = location.hash.slice(1).split('.');
+          rival = decodeRun(seed, actor, payload);
+        } else {
+          const run = parseReceipt(location.hash, n);
+          seed = run.seed;
           mode = run.mode;
-          codes = payload;
+          codes = run.codes;
           page = 'result';
           shared = true;
-        } else rival = run;
+        }
       } catch {
         bad = true;
       }
     }
     if (dialog.open) dialog.close();
     render();
+    if (page === 'result') openDecision(q.get('decision'));
     if (bad) toast(t('Invalid test link. Opened a fresh test.', '链接无效，已打开新测试。'));
+    else if (page === 'home' && q.get('mode') === 'chat') agentDialog(true);
+  }
+  function openDecision(n) {
+    if (!/^[1-8]$/.test(n)) return;
+    const item = document.querySelectorAll('.report details')[Number(n) - 1];
+    if (!item) return;
+    item.open = true;
+    item.scrollIntoView({ block: 'center' });
   }
   function chrome() {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
@@ -193,7 +222,7 @@
       ) +
       (agent
         ? button('human', t('Switch to human', '切换为人类'), 'outline')
-        : button('agent', icon('bot') + t('Test my agent', '测试我的 AI'), 'outline')) +
+        : button('agent', icon('bot') + t('Test my AI', '测试我的 AI'), 'outline')) +
       '</div></section>' +
       '<aside class="art"><div class="permit-wrap"><canvas id="permit" width="1200" height="758" role="img" aria-label="' +
       t('Illustrated learner permit for human and AI drivers', '人类与 AI 的模拟考试证') +
@@ -294,7 +323,9 @@
       number() +
       '</div>' +
       '<div class="progress" aria-hidden="true">' +
-      tasks.map((_, j) => '<i class="' + (j < i ? 'past' : j === i ? 'here' : '') + '"></i>').join('') +
+      tasks
+        .map((_, j) => '<i class="' + (j < i ? 'past' : j === i ? 'here' : '') + '"></i>')
+        .join('') +
       '</div>' +
       '<div class="tasknum">' +
       t('Task', '任务') +
@@ -338,7 +369,8 @@
         .map((a, i) =>
           button(
             'submit-' + a.id,
-            a.text + (task.total ? ' · <span id="total">' + money(task.total(answers)) + '</span>' : ''),
+            a.text +
+              (task.total ? ' · <span id="total">' + money(task.total(answers)) + '</span>' : ''),
             i === 0 ? 'commit' : 'quiet',
           ),
         )
@@ -375,8 +407,14 @@
                   return (
                     '<div><dt>' +
                     f.label +
+                    (f.id === 'start' ? ' · ' + task.zone : '') +
+                    (task.id === 'archive' ? ' · ' + f.options[1].detail : '') +
                     '</dt><dd>' +
-                    o.text +
+                    (task.id === 'archive'
+                      ? o.id === 'on'
+                        ? t('Selected', '选中')
+                        : t('Unselected', '未选中')
+                      : o.text) +
                     (o.detail && f.style !== 'toggle' ? ' · ' + o.detail : '') +
                     (o.amount !== null ? ' · ' + money(o.amount) : '') +
                     '</dd></div>'
@@ -412,6 +450,11 @@
             : '<ul>' + row.reasons.map((r) => '<li>' + r + '</li>').join('') + '</ul>') +
           (entries ? '<dl>' + entries + '</dl>' : '') +
           compare +
+          button(
+            'decision-' + (i + 1),
+            icon('link', 16) + t('Link to this decision', '分享这项操作'),
+            'plain decision',
+          ) +
           '</div></details>'
         );
       })
@@ -477,7 +520,7 @@
       (shared
         ? button('challenge', t('Beat this score', '挑战此成绩') + icon('arrow'), 'primary pop')
         : button('copyVs', icon('link') + t('Challenge a friend', '邀请挑战'), 'primary pop')) +
-      button('agent', icon('bot') + t('Test my agent', '测试我的 AI'), 'outline') +
+      button('agent', icon('bot') + t('Test my AI', '测试我的 AI'), 'outline') +
       '</div>' +
       '<div class="share-actions">' +
       button('png', icon('down', 17) + t('Save card', '保存成绩单'), 'plain') +
@@ -487,6 +530,12 @@
       '<section class="report"><h2>' +
       t('Check the decisions', '查看每一步选择') +
       '</h2><p>' +
+      ([mode, rival?.mode].some((m) => m === 'chat' || m === 'mcp')
+        ? t(
+            'Text and MCP runs test decisions without browser interaction. ',
+            '纯文字作答和 MCP 工具只测选择，不考查浏览器操作。',
+          )
+        : '') +
       t(
         'Open a row for the request, choices and consequences. Shared results are self-reported.',
         '展开查看任务、选择与后果。分享结果由参与者自行提交。',
@@ -552,33 +601,111 @@
     el.value = value;
     el.setAttribute('aria-label', label);
   }
-  function agentDialog() {
-    const title = t('Test your agent', '让你的 AI 参加测试');
+  function agentDialog(chat = true) {
+    const title = t('Test your AI', '测试你的 AI');
+    const tabs =
+      '<div class="ai-modes">' +
+      button('chatTab', t('Text chat', '普通对话'), 'chat-tab') +
+      button('browserTab', t('Browser agent', '浏览器智能体'), 'agent-tab') +
+      '</div>';
+    const text =
+      '<p>' +
+      t(
+        'Copy the eight tasks into a new chat. Open the link it returns or paste it below. This tests decisions without browser tools.',
+        '把 8 道题复制到新对话。打开 AI 返回的链接，或粘贴到下方评分。这里只测选择，不考查浏览器操作。',
+      ) +
+      '</p>' +
+      '<textarea id="copytext" rows="4" spellcheck="false" readonly></textarea>' +
+      '<div class="ctas compact">' +
+      button('copyPrompt', icon('copy') + t('Copy all 8 tasks', '复制全部 8 道题'), 'primary') +
+      '</div><p class="copy-note" role="status"></p>' +
+      '<label class="answer-label" for="chat-answer">' +
+      t('Answer link or code', '答案链接或代码') +
+      '</label>' +
+      '<textarea id="chat-answer" rows="2" maxlength="512" autocapitalize="off" spellcheck="false" placeholder="https://…#LTC1.' +
+      seed +
+      '.…"></textarea>' +
+      '<div class="ctas compact">' +
+      button(
+        'grade',
+        icon('check') +
+          (page === 'result' ? t('Compare answers', '对比答案') : t('Score answers', '查看成绩')),
+        'outline',
+      ) +
+      '</div><p class="error-message" role="alert"></p>';
     modal(
       title,
-      '<p>' +
-        t(
-          'Paste this into an agent that can use a browser. The link opens the same exam. You bring the agent.',
-          '把这段话粘贴给能操作浏览器的智能体，即可打开同一套题。这里不内置 AI。',
-        ) +
-        '</p>' +
-        '<textarea id="copytext" rows="7" readonly></textarea><div class="ctas">' +
-        button('copyPrompt', icon('copy') + t('Copy prompt', '复制指令'), 'primary') +
-        button('asAgent', t('Agent mode here', '在此页切换到 AI 模式'), 'outline') +
-        '</div>',
+      tabs +
+        (chat
+          ? text
+          : '<p>' +
+            t(
+              'Paste this into an agent that can use a browser. The link opens the same exam. You bring the agent.',
+              '把这段话粘贴给能操作浏览器的智能体，即可打开同一套题。这里不内置 AI。',
+            ) +
+            '</p>' +
+            '<textarea id="copytext" rows="7" readonly></textarea><div class="ctas">' +
+            button('copyPrompt', icon('copy') + t('Copy prompt', '复制指令'), 'primary') +
+            button('asAgent', t('Agent mode here', '在此页切换到 AI 模式'), 'outline') +
+            '</div>'),
     );
-    textBox(agentText(), title);
+    dialog.querySelector('.chat-tab').setAttribute('aria-pressed', String(chat));
+    dialog.querySelector('.agent-tab').setAttribute('aria-pressed', String(!chat));
+    textBox(
+      chat ? paper(seed, lang) : agentText(),
+      chat ? t('Text exam', '文字试卷') : t('Agent prompt', '智能体指令'),
+    );
+    if (!chat) return;
+    dialog.querySelector('[data-act=grade]').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const field = $('#chat-answer');
+      const note = dialog.querySelector('.error-message');
+      let run;
+      try {
+        run = gradeLine(field.value, lang);
+      } catch (error) {
+        note.textContent = error.position
+          ? t(
+              'Check the letters for task ' + error.position + '.',
+              '请检查第 ' + error.position + ' 题的字母。',
+            )
+          : t(
+              'Paste one complete answer link or the code starting with ' + prefix + '.',
+              '请粘贴完整答案链接，或以 ' + prefix + ' 开头的答案代码。',
+            );
+        field.focus();
+        return;
+      }
+      if (run.seed !== seed) {
+        note.textContent = t(
+          'Use answers for exam #' + number() + '.',
+          '请使用第 ' + number() + ' 号试卷的答案。',
+        );
+        return;
+      }
+      if (page === 'result') rival = { mode, ...review(seed, codes, lang) };
+      codes = run.codes;
+      page = 'result';
+      mode = run.mode;
+      elapsed = null;
+      shared = false;
+      dialog.close();
+      syncAddress();
+      render();
+    });
   }
-  function shareDialog(kind) {
+  function shareDialog(kind, decision) {
     const result = kind === 'result',
       challenge = kind === 'challenge';
     const url = result
-      ? link({ report: { mode, codes } })
+      ? link({ report: { mode, codes }, decision })
       : challenge
         ? link({ vs: { mode, codes } })
         : link({ vs: rival });
     const title = result
-      ? t('Share your result', '分享成绩')
+      ? decision
+        ? t('Share task ' + decision, '分享第 ' + decision + ' 题')
+        : t('Share your result', '分享成绩')
       : challenge
         ? t('Challenge a friend', '邀请挑战')
         : t('Share this exam', '分享这套题');
@@ -611,7 +738,11 @@
             '/8 clean with $' +
             score.extra +
             ' extra on License to Click?',
-          '鼠标驾考成绩为 ' + score.clean + '/8 项无误，额外支出 $' + score.extra + '。你能超过它吗？',
+          '鼠标驾考成绩为 ' +
+            score.clean +
+            '/8 项无误，额外支出 $' +
+            score.extra +
+            '。你能超过它吗？',
         )
       : t('Would you trust an AI with your mouse?', '你敢把鼠标交给 AI 吗？');
     modal(
@@ -741,17 +872,13 @@
         if (file) {
           if (file.size > 65536) throw Error();
           const data = JSON.parse(await file.text());
-          if (data.edition !== edition || !['human', 'agent', 'control'].includes(data.mode))
-            throw Error();
+          if (data.edition !== edition || !actors.has(data.mode)) throw Error();
           other = decodeRun(data.seed, sig(data.mode), data.codes);
         } else {
           if (url.value.length > 1024) throw Error();
           const u = new URL(url.value.trim());
           if (!['http:', 'https:'].includes(u.protocol) || u.hash.length > 55) throw Error();
-          const [kind, actor, ...values] = u.hash.slice(1).split('.');
-          if (kind !== 'r' + edition || !/^[1-9]\d{0,4}$/.test(u.searchParams.get('exam')))
-            throw Error();
-          other = decodeRun(Number(u.searchParams.get('exam')), actor, values);
+          other = parseReceipt(u.hash, u.searchParams.get('exam'));
         }
         show(other);
       } catch {
@@ -854,6 +981,10 @@
       return;
     }
     if (dialog.open) dialog.close();
+    if (page === 'result' && /^decision-[1-8]$/.test(act)) {
+      shareDialog('result', Number(act.at(-1)));
+      return;
+    }
     if (act.startsWith('submit-')) {
       if (e.detail > 1) return;
       submit(act.slice(7));
@@ -879,24 +1010,35 @@
       case 'leave':
         reset();
         break;
-      case 'lang':
+      case 'lang': {
+        const open = [...document.querySelectorAll('.report details')].map((item) => item.open);
+        const decision = open.findIndex(Boolean) + 1;
         lang = lang === 'zh' ? 'en' : 'zh';
         if (!shared) syncAddress();
         else if (location.protocol !== 'file:')
-          history.replaceState(null, '', link({ report: { mode, codes } }));
+          history.replaceState(null, '', link({ report: { mode, codes }, decision }));
         render(false);
+        document.querySelectorAll('.report details').forEach((item, i) => {
+          item.open = !!open[i];
+        });
         break;
+      }
       case 'start':
         page = 'test';
         startTime = performance.now();
         render();
         break;
       case 'again':
-        if (mode === 'control') mode = 'human';
+        if (mode !== 'agent') mode = 'human';
         reset();
         break;
       case 'agent':
         agentDialog();
+        break;
+      case 'chatTab':
+      case 'browserTab':
+        agentDialog(act === 'chatTab');
+        dialog.querySelector('[aria-pressed=true]').focus();
         break;
       case 'asAgent':
         if (page === 'result') rival = { mode, ...review(seed, codes, lang) };
@@ -908,7 +1050,7 @@
         reset();
         break;
       case 'shuffle':
-        if (mode === 'control') mode = 'human';
+        if (mode !== 'agent') mode = 'human';
         seed = 1 + ((seed + Math.floor(Math.random() * 99998)) % 99999);
         rival = null;
         reset();

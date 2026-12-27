@@ -741,6 +741,14 @@ summary strong {
   text-align: right;
   font-weight: 670;
   overflow-wrap: anywhere;
+  min-width: min-content;
+}
+.audit dt {
+  overflow-wrap: anywhere;
+}
+.audit .decision {
+  color: var(--teal);
+  margin-top: 10px;
 }
 .endlinks {
   border-top: 1px solid #c8cfd0;
@@ -1186,4 +1194,47 @@ textarea {
 }
 button:disabled {
   cursor: wait;
+}
+.ai-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 11px;
+  padding: 4px;
+}
+.ai-modes button {
+  font-size: 15px;
+  padding: 9px 4px;
+  border-radius: 7px;
+  min-height: 40px;
+}
+.ai-modes [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--white);
+}
+.answer-label {
+  display: block;
+  border-top: 1px solid var(--line);
+  margin: 19px 0 8px;
+  padding-top: 16px;
+  font-size: 16px;
+  font-weight: 760;
+}
+.compact {
+  margin-top: 9px;
+}
+.compact button {
+  padding: 11px 15px;
+  font-size: 16px;
+  width: 100%;
+}
+dialog .error-message:empty {
+  margin: 0;
+}
+dialog .error-message:not(:empty) {
+  margin: 12px 0 0;
+  font-size: 15px;
 }

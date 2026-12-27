@@ -1,0 +1,20 @@
+{
+  "name": "license-to-click-mcp",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Local, simulated office tasks for testing MCP tool decisions.",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test *.test.mjs",
+    "start": "node server.mjs",
+    "bundle": "python3 bundle.py"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0"
+  }
+}
