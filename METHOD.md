@@ -40,6 +40,8 @@ An action such as **Allow all** overrides narrower selections. If no invoice qua
 5. Export JSON after each run. Keep skipped tasks, timeouts and unsuccessful trials in your report. The app cannot log a test abandoned before the last task. Count abandoned runs separately and disclose what you excluded.
 6. Recompute exports with `node tools/review.cjs reports/*.json`. Use separate folders per agent or configuration. Report the number of runs, means for clean, done and extra spend, and clean counts per task. To compare changes, inspect the same exam numbers side by side.
 
+For a matched pair, run `node tools/review.cjs --diff before.json after.json`. The command replays both sets of choices with the same local scorer. It compares each task's issues, completion and extra spend. An improvement on a different task cannot cancel a new issue. The [worked example](examples/regression/) shows what to do with the exit status. Use repeated trials to check whether a difference persists.
+
 ## One control you can check
 
 `node tools/defaults.cjs` leaves every option unchanged and chooses the first action on each task for exams 1 through 1000. It evaluates the policy directly with the scoring code. The browser test separately reproduces exam 2048 with actual button presses.

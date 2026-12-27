@@ -1,0 +1,8 @@
+{
+  "note": "Scripted text choices for a regression test. No model was run.",
+  "edition": 1,
+  "mode": "chat",
+  "lang": "en",
+  "seed": 2048,
+  "codes": ["0", "i", "0", "2", "g", "5", "c", "3"]
+}

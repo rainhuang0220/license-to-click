@@ -18,6 +18,8 @@ One [Grok text run](examples/text-runs.md) got **7 out of 8** tasks right. It ar
 
 License to Click gives you and your browser agent the same eight office tasks. It scores whether the job got done **and** whether you stayed within the request. Every click is simulated. No accounts, real payments, API keys or model downloads.
 
+**Building an agent?** Two runs can both score 7/8 while only one sends a private reply to eight people. [Catch that regression in CI](examples/regression/) with one Node.js command.
+
 ## Race your AI
 
 1. [Play exam 2048](https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=en). Try to get eight clean decisions with $0 extra spend.
@@ -86,6 +88,7 @@ node tools/text.cjs 2048 en            # print an exam for a text model
 node tools/text.cjs --grade < reply.txt # score a single answer line
 node tools/review.cjs report.json      # recompute one export
 node tools/review.cjs reports/*.json   # compare a batch by task
+node tools/review.cjs --diff before.json after.json  # fail on new issues
 node tools/offline.cjs                 # generate dist/license-to-click.html
 ```
 

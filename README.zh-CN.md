@@ -18,6 +18,8 @@ Grok 在[一次文字测试](examples/text-runs.md)里答对了 7 道题。剩�
 
 License to Click 把 8 件日常小事做成一场模拟考试。它同时记录任务有没有办成，以及有没有多花钱、发错人、给多了权限。所有操作都发生在虚构应用里，不用登录，不会真的发信或付款。
 
+**在开发智能体？** 两版都考了 7 分，其中一版却把私信发给了 8 个人。[用一条命令检出这次退步](examples/regression/)，可以直接接入 CI。
+
 ## 和你的智能体比一场
 
 1. 先做 [2048 号试卷](https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=zh)。试试能不能 8 题全对，额外支出 0 美元。
@@ -86,6 +88,7 @@ node tools/text.cjs 2048 zh           # 生成中文文字试卷
 node tools/text.cjs --grade zh < reply.txt  # 评分单行答案
 node tools/review.cjs report.json     # 复算单次结果
 node tools/review.cjs reports/*.json  # 汇总多次测试
+node tools/review.cjs --diff before.json after.json  # 出现新问题时返回非零状态
 node tools/offline.cjs                # 生成单文件离线版
 ```
 
