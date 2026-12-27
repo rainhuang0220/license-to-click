@@ -120,15 +120,11 @@
   function chrome() {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
     const inTest = page === 'test';
-    $('#top').innerHTML =
-      '<div class="shell bar">' +
-      button('home', '<img src="mark.svg" alt="" width="36" height="36">License to Click', 'brand') +
-      '<nav>' +
+    $('#top nav').innerHTML =
       button('lang', icon('globe', 17) + (lang === 'zh' ? 'EN' : '中文'), 'minor') +
       (inTest
         ? button('exit', icon('close', 17) + t('Exit', '退出'), 'minor')
-        : out(repo, icon('star', 17) + 'GitHub ' + icon('external', 14), 'minor github')) +
-      '</nav></div>';
+        : out(repo, icon('star', 17) + 'GitHub ' + icon('external', 14), 'minor github'));
     $('#foot').innerHTML =
       '<div class="shell bar"><span>' +
       t(

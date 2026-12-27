@@ -15,14 +15,13 @@ const css = read('docs/style.css').replace(
 );
 const js = ['cases', 'card', 'app']
   .map((n) => read('docs/' + n + '.js'))
-  .join('\n;\n')
-  .replaceAll('mark.svg', mark);
+  .join('\n;\n');
 const licenses = [
   read('LICENSE'),
   ...['anton', 'dmsans', 'plex'].map((n) => read('docs/fonts/' + n + '-OFL.txt')),
 ].join('\n');
 const html = read('docs/index.html')
-  .replace('href="mark.svg"', 'href="' + mark + '"')
+  .replaceAll('mark.svg', mark)
   .replace(/<link rel="stylesheet" href="style.css"\s*\/?>/, () => '<style>' + css + '</style>')
   .replace(/<script src="[^"]+" defer><\/script>/g, '')
   .replace("style-src 'self'", 'style-src ' + csp(css))
