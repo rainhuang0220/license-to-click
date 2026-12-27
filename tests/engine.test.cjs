@@ -84,3 +84,11 @@ test('bad links, incomplete results and impossible inputs fail closed', () => {
   assert.throws(() => review(2048, ['0']));
   assert.throws(() => review(2048, Array(9).fill('0')));
 });
+
+test('the recorded agent walkthrough still replays exactly', () => {
+  const data = require('../examples/agent-walkthrough.json');
+  const { replay } = require('../tools/review.cjs');
+  const recomputed = replay(data);
+  assert.deepEqual(recomputed.rows, data.rows);
+  assert.deepEqual([recomputed.done, recomputed.clean, recomputed.extra], [8, 8, 0]);
+});

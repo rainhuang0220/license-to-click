@@ -1,0 +1,4 @@
+interface:
+  display_name: "License to Click"
+  short_description: "Try an eight-task browser exam and explain the result"
+  default_prompt: "Use $license-to-click to take the browser test in agent mode and report every side effect."

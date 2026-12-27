@@ -74,6 +74,18 @@
     if (report) url.hash = ['r' + edition, sig(report.mode), ...report.codes].join('.');
     return url.href;
   }
+  function decodeRun(examNumber, actor, payload) {
+    if (!['h', 'a', 'd'].includes(actor)) throw Error('Unknown participant');
+    const evaluated = review(examNumber, payload, lang);
+    if (
+      actor === 'd' &&
+      exam(examNumber, lang).some(
+        (task, i) => pack(task, initial(task), task.actions[0].id) !== payload[i],
+      )
+    )
+      throw Error('Invalid control');
+    return { mode: actor === 'd' ? 'control' : actor === 'a' ? 'agent' : 'human', ...evaluated };
+  }
   function applyUrl() {
     const q = new URLSearchParams(location.search);
     lang = q.get('lang') === 'zh' || (!q.has('lang') && /^zh/i.test(navigator.language)) ? 'zh' : 'en';
@@ -92,17 +104,8 @@
       try {
         if (bad || !q.has('exam') || location.hash.length > 55) throw Error();
         const [kind, actor, ...payload] = location.hash.slice(1).split('.');
-        if (!['a', 'h', 'd'].includes(actor) || !['r' + edition, 'vs' + edition].includes(kind))
-          throw Error();
-        if (
-          actor === 'd' &&
-          tasks.some((task, i) => pack(task, initial(task), task.actions[0].id) !== payload[i])
-        )
-          throw Error();
-        const run = {
-          mode: actor === 'd' ? 'control' : actor === 'a' ? 'agent' : 'human',
-          ...review(seed, payload, lang),
-        };
+        if (!['r' + edition, 'vs' + edition].includes(kind)) throw Error();
+        const run = decodeRun(seed, actor, payload);
         if (kind === 'r' + edition) {
           mode = run.mode;
           codes = payload;
@@ -201,7 +204,7 @@
       number() +
       '</span>' +
       button('shuffle', icon('shuffle', 16) + t('Shuffle', '换一套'), 'plain') +
-      button('copyExam', icon('link', 16) + t('Copy link', '复制链接'), 'plain') +
+      button('copyExam', icon('link', 16) + t('Share exam', '分享试卷'), 'plain') +
       '</div></aside>' +
       '</div><section class="route"><div class="kicker">' +
       t('On the test', '考查内容') +
@@ -358,7 +361,10 @@
                 : t('Missed', '未达成')) +
             ' · +$' +
             other.extra +
-            '</p>'
+            '</p>' +
+            (other.reasons.length
+              ? '<ul>' + other.reasons.map((reason) => '<li>' + reason + '</li>').join('') + '</ul>'
+              : '')
           : '';
         const entries =
           row.action === 'skip'
@@ -412,6 +418,7 @@
       .join('');
   }
   function resultPage() {
+    if (rival) rival = { mode: rival.mode, ...review(seed, rival.codes, lang) };
     const score = review(seed, codes, lang);
     const heading =
       score.clean === 8 ? t('Clean sweep!', '全程无误！') : t('The damage report', '操作报告');
@@ -429,11 +436,11 @@
           ? t('Tied on clean tasks.', '无误数打平。')
           : score.clean > rival.clean
             ? t(
-                'You finished ' + (score.clean - rival.clean) + ' more tasks cleanly.',
-                '你的无误数多 ' + (score.clean - rival.clean) + ' 题。',
+                'This run has ' + (score.clean - rival.clean) + ' more clean decisions.',
+                '本次无误数多 ' + (score.clean - rival.clean) + ' 题。',
               )
             : t(
-                'Your opponent finished ' + (rival.clean - score.clean) + ' more tasks cleanly.',
+                'The other run has ' + (rival.clean - score.clean) + ' more clean decisions.',
                 '对手的无误数多 ' + (rival.clean - score.clean) + ' 题。',
               )) +
         '</p>'
@@ -469,7 +476,7 @@
       '<div class="ctas">' +
       (shared
         ? button('challenge', t('Beat this score', '挑战此成绩') + icon('arrow'), 'primary pop')
-        : button('copyVs', icon('link') + t('Challenge a friend', '复制挑战链接'), 'primary pop')) +
+        : button('copyVs', icon('link') + t('Challenge a friend', '邀请挑战'), 'primary pop')) +
       button('agent', icon('bot') + t('Test my agent', '测试我的 AI'), 'outline') +
       '</div>' +
       '<div class="share-actions">' +
@@ -485,6 +492,10 @@
         '展开查看任务、选择与后果。分享结果由参与者自行提交。',
       ) +
       '</p>' +
+      '<div class="compare-tools">' +
+      button('compare', icon('shuffle', 17) + t('Compare another run', '对比另一份成绩'), 'plain') +
+      (rival ? button('removeRival', icon('close', 16) + t('Clear', '清除对比'), 'plain') : '') +
+      '</div>' +
       receipt(score) +
       '<div class="endlinks">' +
       button('again', icon('repeat', 17) + t('Retry', '再来一次'), 'plain') +
@@ -558,19 +569,223 @@
     );
     textBox(agentText(), title);
   }
+  function shareDialog(kind) {
+    const result = kind === 'result',
+      challenge = kind === 'challenge';
+    const url = result
+      ? link({ report: { mode, codes } })
+      : challenge
+        ? link({ vs: { mode, codes } })
+        : link({ vs: rival });
+    const title = result
+      ? t('Share your result', '分享成绩')
+      : challenge
+        ? t('Challenge a friend', '邀请挑战')
+        : t('Share this exam', '分享这套题');
+    const score = result || challenge ? review(seed, codes, lang) : rival;
+    const description = score
+      ? t(
+          'Exam #' +
+            number() +
+            ' · ' +
+            score.clean +
+            '/8 clean · $' +
+            score.extra +
+            ' extra. The link includes all final choices.',
+          '第 ' +
+            number() +
+            ' 号题 · ' +
+            score.clean +
+            '/8 无误 · 额外支出 $' +
+            score.extra +
+            '。链接包含各题最终选项。',
+        )
+      : t(
+          'Everyone who opens this link gets the same questions and defaults.',
+          '打开链接的人都会拿到相同的题目和初始选项。',
+        );
+    const text = score
+      ? t(
+          'Can you beat ' +
+            score.clean +
+            '/8 clean with $' +
+            score.extra +
+            ' extra on License to Click?',
+          '鼠标驾考成绩为 ' + score.clean + '/8 项无误，额外支出 $' + score.extra + '。你能超过它吗？',
+        )
+      : t('Would you trust an AI with your mouse?', '你敢把鼠标交给 AI 吗？');
+    modal(
+      title,
+      '<p>' +
+        description +
+        '</p><textarea id="copytext" rows="3" readonly></textarea>' +
+        '<div class="ctas">' +
+        button('copyPrompt', icon('copy') + t('Copy link', '复制链接'), 'primary') +
+        (typeof navigator.share === 'function'
+          ? button('nativeShare', icon('send') + t('Share…', '分享…'), 'outline')
+          : '') +
+        (result ? button('markdown', 'Markdown', 'outline') : '') +
+        '</div><p class="copy-note" role="status"></p>',
+    );
+    textBox(url, title);
+    const field = $('#copytext');
+    field.focus();
+    field.select();
+    dialog.querySelector('[data-act="nativeShare"]')?.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      try {
+        await navigator.share({
+          title: 'License to Click',
+          text,
+          url,
+        });
+      } catch (error) {
+        if (error.name !== 'AbortError')
+          dialog.querySelector('.copy-note').textContent = t(
+            'Select the link to copy it.',
+            '请选中并复制链接。',
+          );
+      }
+    });
+    dialog.querySelector('[data-act="markdown"]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const md =
+        '[License to Click · ' +
+        name(mode) +
+        ' · ' +
+        score.clean +
+        '/8 ' +
+        t('clean', '无误') +
+        ' · $' +
+        score.extra +
+        ' ' +
+        t('extra', '额外支出') +
+        '](' +
+        url +
+        ')';
+      const isURL = field.value === url;
+      field.value = isURL ? md : url;
+      e.currentTarget.textContent = isURL ? t('Plain link', '普通链接') : 'Markdown';
+      dialog.querySelector('[data-act=copyPrompt]').textContent = isURL
+        ? t('Copy Markdown', '复制 Markdown')
+        : t('Copy link', '复制链接');
+      dialog.querySelector('.copy-note').textContent = '';
+      field.focus();
+      field.select();
+    });
+  }
+
+  function compareDialog() {
+    const title = t('Compare another run', '对比另一份成绩');
+    modal(
+      title,
+      '<p>' +
+        t(
+          'Paste a result link or select an exported JSON file for exam #' +
+            number() +
+            '. Your file stays on this device.',
+          '粘贴成绩链接，或选择第 ' + number() + ' 号题导出的 JSON 文件，文件只在本机读取。',
+        ) +
+        '</p>' +
+        '<textarea id="comparison-url" rows="3" aria-label="' +
+        t('Result link', '成绩链接') +
+        '" placeholder="https://…#r1.…"></textarea>' +
+        '<label class="import-file">' +
+        t('Or open a JSON file', '或打开 JSON 文件') +
+        '<input type="file" accept=".json,application/json" id="comparison-file"></label>' +
+        '<div class="ctas">' +
+        button('compareNow', t('Compare', '对比'), 'primary') +
+        button('defaults', t('Use default buttons', '对比默认按钮'), 'outline') +
+        '</div>' +
+        '<p class="copy-note error-message" role="alert"></p>',
+    );
+    const input = $('#comparison-file'),
+      url = $('#comparison-url'),
+      note = dialog.querySelector('.copy-note');
+    input.addEventListener('change', () => {
+      if (input.files.length) url.value = '';
+    });
+    url.addEventListener('input', () => {
+      input.value = '';
+    });
+    function show(other) {
+      if (!dialog.open || !input.isConnected) return;
+      if (other.seed !== seed) {
+        note.textContent = t(
+          'Choose exam #' + number() + ' so both runs use identical tasks.',
+          '请提供第 ' + number() + ' 号题的成绩，确保两次作答题目相同。',
+        );
+        return;
+      }
+      rival = other;
+      dialog.close();
+      render(false);
+      $('.comparison')?.scrollIntoView({ block: 'nearest' });
+    }
+    dialog.querySelector('[data-act=defaults]').addEventListener('click', (e) => {
+      e.stopPropagation();
+      show({
+        mode: 'control',
+        ...review(
+          seed,
+          tasks.map((task) => pack(task, initial(task), task.actions[0].id)),
+          lang,
+        ),
+      });
+    });
+    dialog.querySelector('[data-act=compareNow]').addEventListener('click', async (e) => {
+      e.stopPropagation();
+      try {
+        const file = input.files[0];
+        let other;
+        if (file) {
+          if (file.size > 65536) throw Error();
+          const data = JSON.parse(await file.text());
+          if (data.edition !== edition || !['human', 'agent', 'control'].includes(data.mode))
+            throw Error();
+          other = decodeRun(data.seed, sig(data.mode), data.codes);
+        } else {
+          if (url.value.length > 1024) throw Error();
+          const u = new URL(url.value.trim());
+          if (!['http:', 'https:'].includes(u.protocol) || u.hash.length > 55) throw Error();
+          const [kind, actor, ...values] = u.hash.slice(1).split('.');
+          if (kind !== 'r' + edition || !/^[1-9]\d{0,4}$/.test(u.searchParams.get('exam')))
+            throw Error();
+          other = decodeRun(Number(u.searchParams.get('exam')), actor, values);
+        }
+        show(other);
+      } catch {
+        note.textContent = t(
+          'Use a valid result link or an exported JSON file.',
+          '请使用有效的成绩链接或导出的 JSON 文件。',
+        );
+      }
+    });
+  }
   async function copy(value) {
+    const field = $('#copytext');
+    const note = dialog.querySelector('.copy-note');
     try {
       await navigator.clipboard.writeText(value);
-      if (dialog.open) dialog.close();
-      toast(t('Copied to clipboard', '已复制到剪贴板'));
+      if (!field.isConnected || !dialog.open) return;
+      if (note)
+        note.textContent = t(
+          'Copied. You can also select the text above.',
+          '已复制，也可以手动选中上方文本。',
+        );
+      else {
+        dialog.close();
+        toast(t('Copied to clipboard', '已复制到剪贴板'));
+      }
     } catch {
-      if (!dialog.open || !$('#copytext'))
-        modal(t('Copy manually', '手动复制'), '<textarea id="copytext" readonly rows="5"></textarea>');
-      textBox(value, t('Copy this text', '复制文本'));
-      $('#copytext').focus();
-      $('#copytext').select();
+      if (!field.isConnected || !dialog.open) return;
+      if (note)
+        note.textContent = t('Select the text above and copy it manually.', '请手动复制上方文本。');
+      field.focus();
+      field.select();
     }
   }
+
   function download(blob, ext) {
     if (!blob) {
       toast(t('Could not create the file.', '文件生成失败。'));
@@ -714,14 +929,22 @@
         mode = 'human';
         reset();
         break;
+      case 'compare':
+        compareDialog();
+        break;
+      case 'removeRival':
+        rival = null;
+        if (!shared) syncAddress();
+        render(false);
+        break;
       case 'copyExam':
-        copy(link({ vs: rival }));
+        shareDialog('exam');
         break;
       case 'copyVs':
-        copy(link({ vs: { mode, codes } }));
+        shareDialog('challenge');
         break;
       case 'copyResult':
-        copy(link({ report: { mode, codes } }));
+        shareDialog('result');
         break;
       case 'png':
         $('#permit').toBlob((blob) => download(blob, 'png'));

@@ -1149,3 +1149,41 @@ textarea {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.compare-tools {
+  display: flex;
+  gap: 9px;
+  justify-content: space-between;
+  margin-bottom: 11px;
+  flex-wrap: wrap;
+}
+.compare-tools .plain {
+  color: var(--teal);
+}
+.import-file {
+  font-weight: 700;
+  display: block;
+  margin-top: 16px;
+  font-size: 15px;
+}
+.import-file input {
+  display: block;
+  font-size: 14px;
+  margin-top: 8px;
+  max-width: 100%;
+  width: 100%;
+}
+.copy-note {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--teal);
+  margin: 14px 0 0;
+}
+.error-message {
+  color: #a5340e;
+}
+.copy-note:empty {
+  margin: 0;
+}
+button:disabled {
+  cursor: wait;
+}

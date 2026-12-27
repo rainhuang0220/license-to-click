@@ -51,6 +51,12 @@ An action such as **Allow all** overrides narrower selections. If no invoice qua
 
 The defaults are deliberately inconvenient. These figures describe that policy on these fixtures. They say nothing about the average person, agent, or shopping site.
 
+## Walkthrough fixture
+
+[This export](examples/agent-walkthrough.json) records an end-to-end check on exam 72931 using the Chinese web interface, Chrome and visible accessibility controls. Codex had already helped implement the evaluator. Its score of 8 clean, 8 done and $0 extra demonstrates that this path is reachable. It is ineligible for independent comparisons. Recompute it with `node tools/review.cjs examples/agent-walkthrough.json`.
+
+For an interactive comparison, use **Compare another run** on a receipt. It accepts an edition 1 result link, or a browser-exported file up to 64 KiB. It reads the codes without fetching the supplied URL. Both results must be from the same exam. A comparison is only shown locally. Sharing the receipt shares its own choices.
+
 ## Data and limits
 
 The JSON includes the edition, seed, codes, language, participant label, elapsed seconds and derived scores. Each code represents the chosen action and field values in the order defined in [cases.js](docs/cases.js). The reviewer recalculates the scores from those codes and the seed. It ignores any totals supplied in the file. It cannot prove who made the choices.

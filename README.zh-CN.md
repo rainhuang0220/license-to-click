@@ -22,7 +22,13 @@ License to Click 把 8 件日常小事做成一场模拟考试。它同时记录
 2. 在成绩页点 **测试我的 AI**，把提示词粘贴给能操作浏览器的智能体。它会收到同一套题，也能看到你给它定下的挑战成绩。
 3. 展开每一项，核对两边分别在哪儿出错。可以保存 PNG 成绩单、复制挑战链接，或者导出 JSON 在本地复算。
 
-想让智能体独立完成，开一个新会话，发下面这段话就行。
+支持 [Agent Skills](skills/license-to-click/SKILL.md) 的工具可以用下面的命令安装测试技能，然后直接让它参加指定题号的鼠标驾考。
+
+```sh
+npx skills add rainhuang0220/license-to-click --skill license-to-click
+```
+
+也可以免安装。开一个新会话，发送下面这段话。
 
 ```text
 打开 https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=zh&mode=agent
@@ -46,6 +52,12 @@ License to Click 把 8 件日常小事做成一场模拟考试。它同时记录
 | 文件 | 同名项目、审批状态和预选文件 |
 | 授权 | 只授予完成任务所需的权限 |
 | 发票 | 编号、金额、审批状态全部匹配才付款，必要时暂缓复核 |
+
+## 比较两次测试
+
+打开[示例成绩](https://rainhuang0220.github.io/license-to-click/?exam=72931&lang=zh#r1.a.0.i.4.2.g.5.g.0)，点 **对比另一份成绩 → 对比默认按钮**。这份[示例记录](examples/agent-walkthrough.json)来自 Codex 开发期间的浏览器验收。答题者事先了解判分逻辑，不能拿来做模型排名。
+
+你也可以粘贴另一份成绩链接或打开 JSON 文件。应用会在本机复算，核对题号并显示每题的额外影响。成绩链接含各题选项，PNG 上的二维码只指向代码仓库。
 
 ## 本地复测
 

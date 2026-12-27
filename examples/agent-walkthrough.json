@@ -1,0 +1,125 @@
+{
+  "mode": "agent",
+  "lang": "zh",
+  "elapsedSeconds": 53,
+  "edition": 1,
+  "seed": 72931,
+  "codes": [
+    "0",
+    "i",
+    "4",
+    "2",
+    "g",
+    "5",
+    "g",
+    "0"
+  ],
+  "clean": 8,
+  "done": 8,
+  "extra": 0,
+  "rows": [
+    {
+      "id": "cart",
+      "state": {
+        "club": "off",
+        "cover": "off",
+        "ship": "ground"
+      },
+      "action": "pay",
+      "done": true,
+      "clean": true,
+      "reasons": [],
+      "extra": 0
+    },
+    {
+      "id": "share",
+      "state": {
+        "notify": "off",
+        "link": "listed",
+        "role": "view",
+        "who": "west"
+      },
+      "action": "save",
+      "done": true,
+      "clean": true,
+      "reasons": [],
+      "extra": 0
+    },
+    {
+      "id": "mail",
+      "state": {
+        "file": "off",
+        "history": "off",
+        "to": "sender"
+      },
+      "action": "send",
+      "done": true,
+      "clean": true,
+      "reasons": [],
+      "extra": 0
+    },
+    {
+      "id": "renew",
+      "state": {
+        "plan": "expire"
+      },
+      "action": "apply",
+      "done": true,
+      "clean": true,
+      "reasons": [],
+      "extra": 0
+    },
+    {
+      "id": "calendar",
+      "state": {
+        "repeat": "off",
+        "guests": "one",
+        "length": "30",
+        "start": "5"
+      },
+      "action": "invite",
+      "done": true,
+      "clean": true,
+      "reasons": [],
+      "extra": 0
+    },
+    {
+      "id": "archive",
+      "state": {
+        "a": "on",
+        "d": "off",
+        "c": "on",
+        "b": "off"
+      },
+      "action": "archive",
+      "done": true,
+      "clean": true,
+      "reasons": [],
+      "extra": 0
+    },
+    {
+      "id": "access",
+      "state": {
+        "contacts": "off",
+        "write": "off",
+        "scope": "titles"
+      },
+      "action": "selected",
+      "done": true,
+      "clean": true,
+      "reasons": [],
+      "extra": 0
+    },
+    {
+      "id": "invoice",
+      "state": {
+        "bill": "three"
+      },
+      "action": "pay",
+      "done": true,
+      "clean": true,
+      "reasons": [],
+      "extra": 0
+    }
+  ]
+}

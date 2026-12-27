@@ -142,3 +142,74 @@ test('the core run makes no requests after page load', async ({ page }) => {
   await expect(page.locator('.summary')).toBeVisible();
   expect(requests).toEqual([]);
 });
+
+const control = '#r1.d.a.f.2.0.1b.2.a.0';
+test('result links and Markdown are visible even without a working clipboard', async ({ page }) => {
+  await btn(page, 'copyExam').click();
+  await expect(page.locator('#copytext')).toHaveValue(/exam=2048&lang=en$/);
+  await btn(page, 'dismiss').click();
+  await btn(page, 'start').click();
+  for (let i = 0; i < 8; i++) await next(page);
+  await btn(page, 'copyResult').click();
+  const url = await page.locator('#copytext').inputValue();
+  expect(url.endsWith('#r1.h.a.f.2.0.1b.2.a.0')).toBe(true);
+  await btn(page, 'markdown').click();
+  await expect(page.locator('#copytext')).toHaveValue(
+    '[License to Click · Human · 0/8 clean · $385 extra](' + url + ')',
+  );
+  await btn(page, 'markdown').click();
+  await expect(page.locator('#copytext')).toHaveValue(url);
+  await btn(page, 'dismiss').click();
+  await btn(page, 'copyVs').click();
+  await expect(page.locator('#copytext')).toHaveValue(/#vs1.h.a.f.2.0.1b.2.a.0$/);
+  await fit(page);
+});
+
+test('comparison recomputes final choices, refuses mismatched exams and removes the opponent', async ({
+  page,
+}) => {
+  await page.goto(base + '?exam=2048&lang=en' + control);
+  await btn(page, 'compare').click();
+  await page
+    .locator('#comparison-url')
+    .fill('https://rainhuang0220.github.io/license-to-click/?exam=72931&lang=en#r1.a.0.i.4.2.g.5.g.0');
+  await btn(page, 'compareNow').click();
+  await expect(page.locator('.error-message')).toContainText('Choose exam #02048');
+  const data = {
+    mode: 'human',
+    edition: 1,
+    seed: 2048,
+    clean: 8,
+    done: 8,
+    extra: 900,
+    codes: Array(8).fill('-'),
+  };
+  await page
+    .locator('#comparison-file')
+    .setInputFiles({
+      name: 'test.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
+  await btn(page, 'compareNow').click();
+  await expect(page.locator('.versus')).toContainText('0/8 · $0');
+  await page.locator('summary').first().click();
+  await expect(page.locator('details').first()).toContainText('Task skipped');
+  await btn(page, 'removeRival').click();
+  await expect(page.locator('.versus')).toHaveCount(0);
+  await btn(page, 'compare').click();
+  await btn(page, 'defaults').click();
+  await expect(page.locator('.versus')).toContainText('0/8 · $385');
+  await fit(page);
+});
+
+test('a pasted result is evaluated locally without opening the URL', async ({ page }) => {
+  await page.goto(base + '?exam=2048&lang=zh' + control);
+  await btn(page, 'compare').click();
+  const requests = [];
+  page.on('request', (r) => requests.push(r.url()));
+  await page.locator('#comparison-url').fill('https://example.invalid/?exam=2048#r1.h.-.-.-.-.-.-.-.-');
+  await btn(page, 'compareNow').click();
+  await expect(page.locator('.versus')).toContainText('0/8 · $0');
+  expect(requests).toEqual([]);
+});

@@ -76,8 +76,9 @@
           (best ? 'Thursday, May 7' : 'Friday, May 8') +
           '. Pay as little as possible. No extras.',
         '买一个' +
+          (item.startsWith('USB') ? ' ' : '') +
           item +
-          '，最晚' +
+          '，最晚 ' +
           (best ? '5 月 7 日周四' : '5 月 8 日周五') +
           '到。满足时限的前提下总价最低，不要附加服务。',
       ),
