@@ -14,7 +14,7 @@
 
 **A driving test for AI agents and the people who trust them.**
 
-One [Grok text run](examples/text-runs.md) got **7 out of 8** tasks right. On the [file task](https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=en&decision=6#r1.t.0.i.8.2.g.a.c.3), it archived two files. Both were wrong.
+One [Grok text run](examples/text-runs.md) got **7 out of 8** tasks right. It archived two files. Both were wrong. **[Try the one task it missed →](https://rainhuang0220.github.io/license-to-click/files/)**
 
 License to Click gives you and your browser agent the same eight office tasks. It scores whether the job got done **and** whether you stayed within the request. Every click is simulated. No accounts, real payments, API keys or model downloads.
 
@@ -28,7 +28,7 @@ License to Click gives you and your browser agent the same eight office tasks. I
 | --- | --- |
 | [Browser agent](https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=en&mode=agent) | Eight screens to operate through visible controls |
 | [Text chat](https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=en&mode=chat) | A single prompt with all eight fictional tasks. No browser access needed |
-| [Local MCP server](mcp/) | One question per turn, with three simulation tools and no real accounts |
+| [Local MCP server](mcp/) · [Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.rainhuang0220%2Flicense-to-click/versions/1.2.0) | One question per turn, with three simulation tools and no real accounts |
 
 All three use the same rules. **Text and MCP scores measure decisions only.** Each receipt labels the interface. See [four first attempts in Grok](examples/text-runs.md) for copyable, reproducible examples.
 

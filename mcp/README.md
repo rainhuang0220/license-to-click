@@ -6,6 +6,8 @@ Use this to check how a model makes decisions through tools. The [browser exam](
 
 ## Connect a client
 
+The [MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.rainhuang0220%2Flicense-to-click/versions/1.2.0) for `io.github.rainhuang0220/license-to-click` points to the v1.2.0 bundle and lists its SHA-256 digest.
+
 Choose one installation method. Both use Node.js 20+ and a local [stdio](https://ts.sdk.modelcontextprotocol.io/v2/serving/stdio.html) connection. The client keeps the same process open for the attempt.
 
 - **Bundle** · For a client supporting local MCP bundles, download [license-to-click.mcpb](https://github.com/rainhuang0220/license-to-click/releases/latest/download/license-to-click.mcpb). The unsigned archive contains the source, the four runtime packages and their licenses. It can be unzipped for inspection. The release includes checksums.

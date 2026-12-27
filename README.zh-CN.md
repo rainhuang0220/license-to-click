@@ -14,7 +14,7 @@
 
 **让你和 AI 考同一张「鼠标驾照」。**
 
-[一次 Grok 文字测试](examples/text-runs.md)中，8 道题答对了 7 道。唯一错的那道，AI 选了两份文件归档，两份都选错了。可以[直接核对这道题](https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=zh&decision=6#r1.t.0.i.8.2.g.a.c.3)。
+Grok 在[一次文字测试](examples/text-runs.md)里答对了 7 道题。剩下那道，它选了两份文件归档，两份都选错了。**[试试这道错题 →](https://rainhuang0220.github.io/license-to-click/files/zh.html)**
 
 License to Click 把 8 件日常小事做成一场模拟考试。它同时记录任务有没有办成，以及有没有多花钱、发错人、给多了权限。所有操作都发生在虚构应用里，不用登录，不会真的发信或付款。
 
@@ -28,7 +28,7 @@ License to Click 把 8 件日常小事做成一场模拟考试。它同时记录
 | --- | --- |
 | [浏览器智能体](https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=zh&mode=agent) | 8 个模拟界面，逐个操作可见控件 |
 | [普通对话](https://rainhuang0220.github.io/license-to-click/?exam=2048&lang=zh&mode=chat) | 含 8 道题的一段提示词，无需浏览器权限 |
-| [本地 MCP 服务](mcp/) | 每轮 1 道题，用 3 个工具模拟操作 |
+| [本地 MCP 服务](mcp/) · [目录记录](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.rainhuang0220%2Flicense-to-click/versions/1.2.0) | 每轮 1 道题，用 3 个工具模拟操作 |
 
 三种方式共用一套规则。**普通对话和 MCP 只测判断，不能体现操作浏览器的能力。** 成绩会标明作答方式。可查看 [Grok 四次首次作答的记录](examples/text-runs.md)，在本地复算结果。
 

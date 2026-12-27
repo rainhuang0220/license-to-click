@@ -223,7 +223,16 @@
       (agent
         ? button('human', t('Switch to human', '切换为人类'), 'outline')
         : button('agent', icon('bot') + t('Test my AI', '测试我的 AI'), 'outline')) +
-      '</div></section>' +
+      '</div>' +
+      (!agent && !rival && location.protocol !== 'file:'
+        ? '<a class="plain short-case" href="files/' +
+          t('', 'zh.html') +
+          '">' +
+          t('Try the one task Grok missed', '只做一题，试试 Grok 答错的那道') +
+          icon('arrow', 17) +
+          '</a>'
+        : '') +
+      '</section>' +
       '<aside class="art"><div class="permit-wrap"><canvas id="permit" width="1200" height="758" role="img" aria-label="' +
       t('Illustrated learner permit for human and AI drivers', '人类与 AI 的模拟考试证') +
       '"></canvas></div>' +

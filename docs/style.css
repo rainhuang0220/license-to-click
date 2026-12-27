@@ -238,6 +238,11 @@ dialog p {
 .intro p {
   max-width: 490px;
 }
+.intro .short-case {
+  color: var(--teal);
+  margin-top: 18px;
+  font-size: 15px;
+}
 .ctas {
   margin-top: 27px;
 }
