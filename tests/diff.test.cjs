@@ -1,8 +1,29 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const vm = require('node:vm');
 const before = require('../examples/regression/before.json');
 const after = require('../examples/regression/after.json');
 const { compare, replay } = require('../tools/review.cjs');
+
+test('the browser and packaged CLI share replay and comparison rules', () => {
+  const page = vm.createContext({});
+  for (const file of ['docs/cases.js', 'docs/compare.js']) {
+    const source = readFileSync(require.resolve('../' + file), 'utf8');
+    vm.runInContext(source, page, { filename: file });
+    assert.ok(require('../package.json').files.includes(file));
+  }
+  const api = require('../docs/compare.js');
+  assert.equal(api.compare, compare);
+  assert.equal(api.replay, replay);
+  for (const lang of ['en', 'zh']) {
+    const a = { ...before, lang };
+    const b = { ...after, lang, clean: 8, rows: [] };
+    assert.deepEqual(structuredClone(page.LTCDiff.replay(b)), replay(b));
+    assert.deepEqual(structuredClone(page.LTCDiff.compare(a, b)), compare(a, b));
+    assert.throws(() => page.LTCDiff.compare(a, { ...b, seed: 1 }), /same exam number/);
+  }
+});
 
 test('a new reply-all fails even when fixing a notification keeps all totals tied', () => {
   const diff = compare(before, after);

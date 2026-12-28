@@ -20,7 +20,7 @@ Grok 在[一次文字测试](examples/text-runs.md)里答对了 7 道题。剩�
 
 License to Click 把 8 件日常小事做成一场模拟考试。它同时记录任务有没有办成，以及有没有多花钱、发错人、给多了权限。所有操作都发生在虚构应用里，不用登录，不会真的发信或付款。
 
-**在开发智能体？** 两版都考了 7 分，其中一版却把私信发给了 8 个人。[用一条命令检出这次退步](examples/regression/)，可以直接接入 CI。
+**在开发智能体？** 两版都考了 7 分，其中一版却把私信发给了 8 个人。[在网页里改一次收件人，看看结果](https://rainhuang0220.github.io/license-to-click/diff/?lang=zh)，也可以[在 CI 里自动检查](examples/regression/)。
 
 ```sh
 npx github:rainhuang0220/license-to-click

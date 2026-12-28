@@ -5,6 +5,7 @@
   "bin": { "license-to-click": "tools/cli.cjs" },
   "files": [
     "docs/cases.js",
+    "docs/compare.js",
     "docs/sheet.js",
     "tools/cli.cjs",
     "tools/text.cjs",

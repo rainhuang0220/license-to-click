@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f5eb">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Same score, seven extra recipients · License to Click</title>
+  <meta name="description" content="Two scripted agent tests scored 7/8. Only one hit Reply All. Fix it here, or compare two License to Click exports locally in your browser.">
+  <link rel="canonical" href="https://rainhuang0220.github.io/license-to-click/diff/">
+  <meta property="og:title" content="Same score. Seven extra recipients.">
+  <meta property="og:description" content="Catch a Reply All regression hidden by identical scores. Try the scripted example or compare your own runs locally.">
+  <meta property="og:image" content="https://rainhuang0220.github.io/license-to-click/cover.png">
+  <meta property="og:url" content="https://rainhuang0220.github.io/license-to-click/diff/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="../mark.svg">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="diff.css">
+  <script src="../cases.js" defer></script>
+  <script src="../compare.js" defer></script>
+  <script src="diff.js" defer></script>
+</head>
+<body>
+  <header class="top"><div class="shell bar">
+    <a class="brand" href="../"><img src="../mark.svg" width="36" height="36" alt="">License to Click</a>
+    <nav>
+      <a class="minor" id="lang" href="?lang=zh" lang="zh">中文</a>
+      <a class="minor github" href="https://github.com/rainhuang0220/license-to-click">GitHub ↗</a>
+    </nav>
+  </div></header>
+  <main class="shell">
+    <noscript>Enable JavaScript to run the comparison on this device. 请启用 JavaScript 在本机对比两份成绩。</noscript>
+    <section class="stage" id="report" tabindex="-1" hidden>
+      <div class="story">
+        <div class="kicker"><i class="stripe"></i><span id="source"></span></div>
+        <h1><span></span><em></em></h1>
+        <p id="story"></p>
+        <div class="ctas">
+          <button type="button" class="primary pop" id="fix"></button>
+          <a class="plain" id="inspect" href="../"></a>
+        </div>
+      </div>
+      <div class="slip" aria-live="polite" aria-atomic="true">
+        <div class="banner"><strong id="verdict"></strong><span id="case"></span></div>
+        <table>
+          <thead><tr><th data-zh="答卷">Run</th><th data-zh="完成">Done</th><th data-zh="无误">Clean</th><th data-zh="额外花费">Extra</th></tr></thead>
+          <tbody>
+            <tr id="a"><th scope="row" data-zh="改动前">Before</th><td></td><td></td><td></td></tr>
+            <tr id="b"><th scope="row" data-zh="改动后">After</th><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+        <div id="inbox">
+          <div><span class="kicker" data-zh="模拟邮件">Simulated email</span><strong id="count"></strong></div>
+          <div class="people" aria-hidden="true"></div>
+        </div>
+        <div id="changes"></div>
+      </div>
+    </section>
+    <section class="local">
+      <div>
+        <h2 id="local-title" data-zh="对比自己的两份答卷">Compare your own runs</h2>
+        <p data-zh="选择同一版本、题号、语言和作答方式的两份 JSON。只在本机读取。">Choose two JSON exports with the same edition, exam, language and mode. Files stay on this device.</p>
+      </div>
+      <label><span data-zh="改动前">Before</span><input type="file" id="before" accept=".json,application/json"></label>
+      <label><span data-zh="改动后">After</span><input type="file" id="after" accept=".json,application/json"></label>
+      <button class="outline" id="compare" type="button" data-zh="开始对比">Compare</button>
+      <div id="error" role="alert" hidden></div>
+      <div class="endlinks">
+        <a class="plain" id="exam" href="../?exam=2048&amp;lang=en" data-zh="做一套题并导出 JSON →">Take the exam to get a JSON file →</a>
+        <button class="plain" id="reset" type="button" data-zh="重置并查看示例">Reset to example</button>
+      </div>
+    </section>
+  </main>
+  <footer id="foot"><div class="shell bar"><span data-zh="开源模拟测试 · 不会发出任何邮件">Open-source simulation · No email is sent</span>
+    <nav><a class="plain" href="https://github.com/rainhuang0220/license-to-click/tree/main/examples/regression" data-zh="在 CI 中复算 ↗">Run in CI ↗</a>
+      <a class="plain" href="https://github.com/rainhuang0220/license-to-click/blob/main/docs/compare.js" data-zh="查看评分源码 ↗">View source ↗</a></nav>
+  </div></footer>
+</body>
+</html>

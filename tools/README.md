@@ -4,6 +4,8 @@ Compare two test runs, ask a text model for one answer, or replay a failure with
 
 ## Start with the demo
 
+You can [try the same example in your browser](https://rainhuang0220.github.io/license-to-click/diff/) or select two JSON exports there to run this check on your device.
+
 ```sh
 npx github:rainhuang0220/license-to-click
 ```
