@@ -7,6 +7,8 @@
   &nbsp; · &nbsp;
   <a href="mcp/">MCP</a>
   &nbsp; · &nbsp;
+  <a href="tools/">CLI</a>
+  &nbsp; · &nbsp;
   <a href="https://github.com/rainhuang0220/license-to-click/releases/latest/download/license-to-click.html">Download offline</a>
   &nbsp; · &nbsp;
   <a href="README.zh-CN.md">简体中文</a>
@@ -19,6 +21,12 @@ One [Grok text run](examples/text-runs.md) got **7 out of 8** tasks right. It ar
 License to Click gives you and your browser agent the same eight office tasks. It scores whether the job got done **and** whether you stayed within the request. Every click is simulated. No accounts, real payments, API keys or model downloads.
 
 **Building an agent?** Two runs can both score 7/8 while only one sends a private reply to eight people. [Catch that regression in CI](examples/regression/) with one Node.js command.
+
+```sh
+npx github:rainhuang0220/license-to-click
+```
+
+This replays the scripted example without calling a model. Add `grok` to run a text exam with your signed-in Grok CLI. Provider charges may apply. [CLI guide, npm 12 and offline use](tools/).
 
 ## Race your AI
 

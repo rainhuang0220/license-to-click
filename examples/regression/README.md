@@ -14,6 +14,8 @@ These are scripted text choices in a simulation. No model was tested and no emai
 
 ## Try it locally
 
+For a quick replay, run `npx github:rainhuang0220/license-to-click` ([CLI guide](../../tools/)). The demo prints the expected failure and exits successfully. Use the command below to test the actual failure status.
+
 From the repository root, run this with Node.js 20+. No installation, keys or network requests are needed after cloning.
 
 ```sh
