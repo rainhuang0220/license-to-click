@@ -14,13 +14,15 @@ These are scripted text choices in a simulation. No model was tested and no emai
 
 ## Try it locally
 
-For a quick replay, run `npx github:rainhuang0220/license-to-click` ([CLI guide](../../tools/)). The demo prints the expected failure and exits successfully. Use the command below to test the actual failure status.
-
-From the repository root, run this with Node.js 20+. No installation, keys or network requests are needed after cloning.
+With Git and Node.js 20+, copy these three lines. The replay needs no npm install, API key or network access after cloning.
 
 ```sh
-node tools/review.cjs --diff examples/regression/before.json examples/regression/after.json
+git clone --depth 1 https://github.com/rainhuang0220/license-to-click.git
+cd license-to-click
+node tools/cli.cjs
 ```
+
+Look for these lines in the output.
 
 ```text
 Exam 2048  /  chat  /  en
@@ -32,7 +34,13 @@ NEW      Email           Seven other people received the reply.
 FAIL     Regression detected.
 ```
 
-This example intentionally exits with status **1**. The first line under the scores shows which problem went away. The next line shows the new mistake.
+The demo prints the failure and exits **0**. The unwanted notification disappeared, but the private reply went to eight people. To fail a CI job on this change, run the actual comparison from the repository root. It exits **1** for this pair.
+
+```sh
+node tools/review.cjs --diff examples/regression/before.json examples/regression/after.json
+```
+
+See the [CLI guide](../../tools/) for a one-command replay with `npx` and instructions for running a text model.
 
 ## Check a change to your agent
 
