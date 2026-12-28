@@ -73,17 +73,20 @@ function formatDiff(diff) {
   return lines.join('\n');
 }
 
+const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
+function diffFiles(args) {
+  if (args.length !== 2) throw Error('Expected two files: before.json after.json');
+  const result = compare(read(args[0]), read(args[1]));
+  console.log(formatDiff(result));
+  return result.failed ? 1 : 0;
+}
+
 if (require.main === module) {
   const args = process.argv.slice(2);
   const diff = args[0] === '--diff';
-  const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
   try {
     if (diff) {
-      if (args.length !== 3)
-        throw Error('Usage: node tools/review.cjs --diff before.json after.json');
-      const result = compare(read(args[1]), read(args[2]));
-      console.log(formatDiff(result));
-      process.exitCode = result.failed ? 1 : 0;
+      process.exitCode = diffFiles(args.slice(1));
     } else {
       const runs = args.map((file) => replay(read(file)));
       console.log(JSON.stringify(runs.length === 1 ? runs[0] : aggregate(runs), null, 2));
@@ -93,4 +96,4 @@ if (require.main === module) {
     process.exitCode = diff ? 2 : 1;
   }
 }
-module.exports = { replay, aggregate, compare };
+module.exports = { replay, aggregate, compare, formatDiff, diffFiles };
